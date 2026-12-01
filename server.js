@@ -108,6 +108,7 @@ const SCHEMAS = {
 };
 
 // ---------- Gọi Claude ----------
+/** Tham số chung cho mọi lời gọi API (model, cơ chế dự phòng), gộp với `extra`. */
 function baseParams(extra) {
   return {
     model: MODEL,
@@ -118,10 +119,15 @@ function baseParams(extra) {
   };
 }
 
+/** Nối toàn bộ khối text trong phản hồi thành một chuỗi. */
 function textOf(msg) {
   return msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
 }
 
+/**
+ * Gọi model và buộc đầu ra theo lược đồ JSON `SCHEMAS[schemaName]`.
+ * Ném lỗi nếu bị từ chối hoặc bị cắt vì vượt max_tokens; trả về object đã parse.
+ */
 async function structured(schemaName, system, userText, effort = "high") {
   const stream = client.beta.messages.stream(
     baseParams({
@@ -183,6 +189,7 @@ script: lời thoại/độc thoại tiếng Anh 400–550 từ (nếu là hội
 // ---------- HTTP ----------
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml" };
 
+/** Đọc toàn bộ body của request và parse JSON; body rỗng trả về `{}`. */
 async function readBody(req) {
   const chunks = [];
   for await (const c of req) chunks.push(c);
@@ -195,11 +202,13 @@ async function readBody(req) {
   }
 }
 
+/** Gửi phản hồi JSON với mã trạng thái `code`. */
 function sendJSON(res, code, data) {
   res.writeHead(code, { "content-type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(data));
 }
 
+/** Đổi lỗi (kể cả lỗi của SDK) thành thông báo tiếng Việt dễ hiểu cho giao diện. */
 function errorMessage(err) {
   if (err instanceof Anthropic.AuthenticationError) return "API key không hợp lệ.";
   if (err instanceof Anthropic.RateLimitError) return "Đang bị giới hạn tốc độ, thử lại sau ít phút.";
@@ -208,6 +217,7 @@ function errorMessage(err) {
   return err?.message || String(err);
 }
 
+/** POST /api/chat: trò chuyện với giáo viên AI theo `mode`, trả kết quả dạng Server-Sent Events. */
 async function handleChat(req, res) {
   const { mode = "tutor", messages = [] } = await readBody(req);
   res.writeHead(200, { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-cache", connection: "keep-alive" });
