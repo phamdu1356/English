@@ -187,7 +187,12 @@ async function readBody(req) {
   const chunks = [];
   for await (const c of req) chunks.push(c);
   const raw = Buffer.concat(chunks).toString("utf8");
-  return raw ? JSON.parse(raw) : {};
+  if (!raw) return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw Object.assign(new Error("Dữ liệu gửi lên không phải JSON hợp lệ."), { badRequest: true });
+  }
 }
 
 function sendJSON(res, code, data) {
@@ -254,7 +259,7 @@ const server = http.createServer(async (req, res) => {
       const name = url.pathname.slice(5);
       if (handlers[name] && req.method === "POST") {
         try { return sendJSON(res, 200, await handlers[name](await readBody(req))); }
-        catch (err) { console.error(err); return sendJSON(res, 500, { error: errorMessage(err) }); }
+        catch (err) { console.error(err); return sendJSON(res, err.badRequest ? 400 : 500, { error: errorMessage(err) }); }
       }
       return sendJSON(res, 404, { error: "Không có endpoint này" });
     }
@@ -271,7 +276,7 @@ const server = http.createServer(async (req, res) => {
     res.end(data);
   } catch (err) {
     console.error(err);
-    if (!res.headersSent) sendJSON(res, 500, { error: errorMessage(err) });
+    if (!res.headersSent) sendJSON(res, err.badRequest ? 400 : 500, { error: errorMessage(err) });
   }
 });
 
