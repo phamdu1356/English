@@ -22,7 +22,7 @@ Hệ thống tự học IELTS chạy trên máy (local), lộ trình 12 tuần �
 
 ## Cài đặt & chạy
 
-Cần Node.js 20+.
+Cần Node.js 22.9+ (`start.sh` dùng cờ `--env-file-if-exists`, chỉ có từ bản này).
 
 ```bash
 npm install
@@ -30,7 +30,7 @@ export ANTHROPIC_API_KEY="sk-ant-..."   # lấy tại https://console.anthropic.
 npm start
 ```
 
-Mở http://localhost:5173 (nên dùng Chrome/Edge để có ghi âm, chép lời và đọc văn bản).
+Mở http://localhost:5173 (đổi cổng bằng biến môi trường `PORT`, ví dụ `PORT=8080 npm start`; nên dùng Chrome/Edge để có ghi âm, chép lời và đọc văn bản).
 
 ### Icon bấm để mở (Linux)
 
