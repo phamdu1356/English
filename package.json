@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Hệ thống tự học IELTS mục tiêu 8.0 với giáo viên AI",
+  "engines": {
+    "node": ">=22.9"
+  },
   "scripts": {
     "start": "node server.js"
   },
