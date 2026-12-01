@@ -2,3 +2,8 @@ node_modules/
 data/
 .env
 *.tmp
+
+# Log và file môi trường phụ
+npm-debug.log*
+*.log
+.env.*
