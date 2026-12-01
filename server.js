@@ -263,7 +263,8 @@ const server = http.createServer(async (req, res) => {
     let p = path.normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, "");
     if (!p) p = "index.html";
     const file = path.join(PUBLIC, p);
-    if (!file.startsWith(PUBLIC)) return sendJSON(res, 403, { error: "forbidden" });
+    // So với PUBLIC + dấu phân cách để thư mục anh em như "public2" không lọt qua.
+    if (!file.startsWith(PUBLIC + path.sep)) return sendJSON(res, 403, { error: "forbidden" });
     const data = await fs.readFile(file).catch(() => null);
     if (!data) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "content-type": MIME[path.extname(file)] || "application/octet-stream" });
