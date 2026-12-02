@@ -275,7 +275,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     // File tĩnh
-    let p = path.normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/, "");
+    let decoded;
+    try { decoded = decodeURIComponent(url.pathname); }
+    catch { return sendJSON(res, 400, { error: "Đường dẫn không hợp lệ" }); } // vd. "%E0%A4%A"
+    let p = path.normalize(decoded).replace(/^([/\\])+/, "");
     if (!p) p = "index.html";
     const file = path.join(PUBLIC, p);
     // So với PUBLIC + dấu phân cách để thư mục anh em như "public2" không lọt qua.
